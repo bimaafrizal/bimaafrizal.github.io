@@ -1,113 +1,55 @@
-// Smooth scroll untuk semua anchor link
-document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-  anchor.addEventListener("click", function (e) {
-    const targetId = this.getAttribute("href").substring(1);
-    const targetElement = document.getElementById(targetId);
+// Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href').substring(1);
+        const target = document.getElementById(targetId);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth' });
+          // Close mobile menu if open
+          document.getElementById('mobile-menu').style.display = 'none';
+        }
+      });
+    });
 
-    if (targetElement) {
-      e.preventDefault();
-      targetElement.scrollIntoView({ behavior: "smooth" });
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.fade-in, .slide-in-right').forEach(el => observer.observe(el));
+
+    // Typing effect
+    const text = '"Jika ingin berkembang, tantang dirimu sendiri!"';
+    const typingEl = document.getElementById('typing-text');
+    let idx = 0;
+    function type() {
+      if (idx < text.length) {
+        typingEl.textContent += text.charAt(idx);
+        idx++;
+        setTimeout(type, 50);
+      }
     }
-  });
-});
+    window.addEventListener('DOMContentLoaded', type);
 
-const faders = document.querySelectorAll(".fade-in");
-const faders2 = document.querySelectorAll(".slide-in-right");
+    // Mobile menu toggle
+    const hamburger = document.getElementById('hamburger-icon');
+    const mobileMenu = document.getElementById('mobile-menu');
+    let menuOpen = false;
 
-const appearOptions = {
-  threshold: 0.1,
-  rootMargin: "0px 0px -50px 0px",
-};
+    hamburger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.style.display = menuOpen ? 'flex' : 'none';
+    });
 
-const appearOnScroll = new IntersectionObserver(function (entries, observer) {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    entry.target.classList.add("visible");
-    observer.unobserve(entry.target);
-  });
-}, appearOptions);
-
-faders.forEach((fader) => {
-  appearOnScroll.observe(fader);
-});
-
-faders2.forEach((fader) => {
-  appearOnScroll.observe(fader);
-});
-
-const text = `"Jika ingin berkembang, tantang dirimu sendiri!"`;
-const typingElement = document.getElementById("typing-text");
-const typingElementMobile = document.getElementById("typing-text-mobile");
-let index = 0;
-
-function type(element) {
-  let index = 0;
-  element.textContent = ""; // Clear text sebelum memulai
-  function typeCharacter() {
-    if (index < text.length) {
-      element.textContent += text.charAt(index);
-      index++;
-      setTimeout(typeCharacter, 50);
-    }
-  }
-  typeCharacter();
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-  const typingElement = document.getElementById("typing-text");
-  const typingElementMobile = document.getElementById("typing-text-mobile");
-  
-  if (typingElement) type(typingElement);
-  if (typingElementMobile) type(typingElementMobile);
-
-  
-});
-function closeMobileMenu() {
-  const mobileMenu = document.getElementById('mobile-menu');
-  const hamburgerIcon = document.getElementById('hamburger-icon');
-  
-  mobileMenu.classList.add('hidden');
-  mobileMenu.style.opacity = '0';
-  mobileMenu.style.transform = 'translateY(-10px)';
-  hamburgerIcon.src = 'asset/icon-hamburger.svg'; // Kembalikan ikon ke hamburger
-}
-
-// Pantau perubahan ukuran layar
-window.addEventListener('resize', function() {
-  const screenWidth = window.innerWidth;
-  
-  // Jika lebar layar >= 768px (md), tutup menu mobile
-  if (screenWidth >= 768) {
-    closeMobileMenu();
-  }
-});
-
-const hamburger = document.querySelector('#hamburger-icon');
-const mobileMenu = document.querySelector('#mobile-menu');
-
-hamburger.addEventListener('click', () => {
-  const isOpen = mobileMenu.classList.contains('hidden');
-  
-  // Toggle icon
-  hamburger.src = isOpen ? 'asset/icon-close.svg' : 'asset/icon-hamburger.svg';
-  
-  // Toggle menu
-  mobileMenu.classList.toggle('hidden');
-  
-  // Tambahkan animasi
-  if (isOpen) {
-    mobileMenu.style.display = 'block';
-    setTimeout(() => {
-      mobileMenu.style.opacity = '1';
-      mobileMenu.style.transform = 'translateY(0)';
-    }, 10);
-  } else {
-    mobileMenu.style.opacity = '0';
-    mobileMenu.style.transform = 'translateY(-10px)';
-    setTimeout(() => {
-      mobileMenu.style.display = 'none';
-    }, 300);
-  }
-});
-
-
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) {
+        mobileMenu.style.display = 'none';
+        menuOpen = false;
+      }
+    });
