@@ -469,6 +469,25 @@
       display: block;
     }
 
+    .project-link {
+      align-self: flex-start;
+      margin-top: 1rem;
+      padding: 0.45rem 0.7rem;
+      border: 3px solid var(--black);
+      box-shadow: 3px 3px 0 var(--black);
+      background: var(--cyan);
+      color: var(--black);
+      font-weight: 700;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: all 0.15s;
+    }
+
+    .project-link:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--black);
+    }
+
     .project-body {
       padding: 1.2rem;
       flex: 1;
