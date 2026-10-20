@@ -1,0 +1,352 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbf9f4;
+  --color-ink: #141218;
+  --color-ink-2: #48434f;
+  --color-muted: #847d8c;
+  --color-green: #0f7a4a;
+  --color-asphalt: #201d23;
+  --color-tar: #2d2a31;
+  --color-sun: #ffc21a;
+  --color-leaf: #22b35e;
+  --color-tangerine: #ff6f3c;
+  --color-pink: #ffb4c8;
+  --color-sky: #8fc8ff;
+  --color-mint: #9be3bf;
+  --color-lilac: #c9b6ff;
+  --color-fig: #0d99ff;
+  --color-line: #e2e8f1;
+  --color-margin: #f3b4b4;
+
+  --font-display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+  --font-sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
+
+  --ease-pop: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --shadow-hard-xs: 2px 2px 0 var(--color-ink);
+  --shadow-hard-sm: 3px 3px 0 var(--color-ink);
+  --shadow-hard: 4px 4px 0 var(--color-ink);
+  --shadow-hard-md: 5px 5px 0 var(--color-ink);
+  --shadow-hard-lg: 7px 7px 0 var(--color-ink);
+  --shadow-hard-xl: 8px 8px 0 var(--color-ink);
+  --shadow-lift: 0 2px 4px rgb(20 18 24 / 0.08), 0 22px 36px -22px rgb(20 18 24 / 0.45);
+  --shadow-note: 0 8px 14px -10px rgb(20 18 24 / 0.45);
+}
+
+/* ---------- base ---------- */
+@layer base {
+  /* no CSS scroll-behavior: smooth — it fights GSAP's scrollTo; nav links use scrollToSection() */
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    /* notebook paper: red margin + ruled lines */
+    background-image:
+      linear-gradient(90deg, transparent 62px, var(--color-margin) 62px, var(--color-margin) 64px, transparent 64px),
+      repeating-linear-gradient(to bottom, transparent 0 31px, var(--color-line) 31px 32px);
+  }
+  @media (max-width: 720px) {
+    body {
+      background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--color-line) 31px 32px);
+    }
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-fig);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* ---------- reusable pieces ---------- */
+@layer components {
+  .wrap {
+    @apply mx-auto max-w-[78rem] px-[clamp(1.25rem,4vw,2.5rem)];
+  }
+  .display {
+    @apply font-display font-extrabold uppercase;
+    font-stretch: 75%;
+    letter-spacing: -0.01em;
+    line-height: 0.88;
+  }
+  .hand {
+    @apply font-hand font-bold;
+    line-height: 1.1;
+  }
+  .hand-link {
+    @apply inline-block font-hand text-2xl leading-[1.1] font-bold text-green transition-transform duration-200 ease-pop;
+  }
+  .hand-link:hover {
+    transform: rotate(-2deg) translateY(-1px);
+    text-decoration: underline wavy var(--color-tangerine) 2px;
+    text-underline-offset: 0.2em;
+  }
+  .chunky {
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-3 border-ink bg-tangerine px-[1.4rem] py-[0.95rem]
+      font-display text-[1.05rem] leading-none font-extrabold tracking-[0.02em] text-ink uppercase shadow-hard
+      transition-[translate,box-shadow] duration-150 ease-pop;
+    font-stretch: 85%;
+  }
+  /* hover/press use `translate`, leaving `transform` free for GSAP entrance tweens */
+  .chunky:hover {
+    translate: -2px -2px;
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .chunky:active {
+    translate: 3px 3px;
+    box-shadow: 1px 1px 0 var(--color-ink);
+  }
+  .chunky-sm {
+    @apply rounded-[10px] px-4 py-[0.65rem] text-[0.9rem];
+  }
+
+  /* torn washi tape */
+  .tape {
+    @apply absolute top-[-14px] left-1/2 z-[3] h-7 w-[104px] -translate-x-1/2 -rotate-4;
+    background: color-mix(in srgb, var(--t, var(--color-sun)) 82%, transparent);
+    clip-path: polygon(3% 0, 97% 4%, 100% 22%, 97% 45%, 100% 70%, 96% 100%, 4% 96%, 0 78%, 3% 52%, 0 26%);
+  }
+  .torn {
+    clip-path: polygon(2% 0, 98% 6%, 100% 30%, 97% 55%, 100% 80%, 97% 100%, 3% 94%, 0 70%, 3% 45%, 0 20%);
+  }
+  .sticky-note {
+    @apply relative grid gap-1.5 bg-(--t) px-[1.1rem] pt-[1.1rem] pb-[1.4rem];
+    box-shadow: 0 14px 22px -14px rgb(20 18 24 / 0.45);
+    clip-path: polygon(0 0, 100% 0, 100% 86%, 88% 100%, 0 100%);
+  }
+  .sticky-note::after {
+    content: "";
+    @apply absolute right-0 bottom-0 h-[14%] w-[12%];
+    background: linear-gradient(135deg, rgb(0 0 0 / 0.18), transparent 60%);
+  }
+  .ruled {
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--color-line) 31px 32px);
+  }
+  /* spiral binder holes along the top of a card */
+  .binder::before {
+    content: "";
+    @apply absolute top-[0.7rem] right-6 left-6 h-3;
+    background: radial-gradient(circle, var(--color-paper) 4px, var(--color-ink) 4.5px, var(--color-ink) 5.5px, transparent 6px) 0 0 / 36px 12px repeat-x;
+  }
+  .dot-list li {
+    @apply relative pl-5;
+  }
+  .dot-list li::before {
+    content: "";
+    @apply absolute top-[0.5em] left-0 size-[0.55rem] rounded-full border-2 border-ink bg-(--c,var(--color-sun));
+  }
+}
+
+/* ---------- hero bits ---------- */
+.sel-handle {
+  @apply absolute size-[11px] border-2 border-fig bg-white;
+}
+.scribble path {
+  fill: none;
+  stroke: var(--color-tangerine);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.sticker {
+  position: absolute;
+  z-index: 2;
+  font-size: 16px;
+  cursor: grab;
+  touch-action: none;
+}
+.sticker:active {
+  cursor: grabbing;
+}
+.sticker svg,
+.rider svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+@media (max-width: 720px) {
+  .sticker {
+    font-size: 9px;
+  }
+  .sticker-mug,
+  .sticker-coin,
+  .sticker-terminal,
+  .sticker-braces,
+  .sticker-spark,
+  .sticker-database {
+    display: none;
+  }
+  .sticker-scooter {
+    left: auto !important;
+    right: 6% !important;
+    top: auto !important;
+    bottom: 0.75rem;
+  }
+  .sticker-angkot {
+    left: 6% !important;
+    top: auto !important;
+    bottom: 0.6rem;
+  }
+  .sticker-cursor {
+    left: auto !important;
+    right: 2% !important;
+    top: 1% !important;
+  }
+}
+
+/* word rotator */
+.rotator {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.rotator-line {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rotator-line {
+    animation: rotate-in 0.5s var(--ease-pop) both;
+  }
+}
+@keyframes rotate-in {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
+
+/* ---------- bands & roads ---------- */
+.band {
+  position: relative;
+  overflow-x: clip;
+}
+.band > :not(.road):not(.rider) {
+  position: relative;
+  z-index: 1;
+}
+.band-sun::before,
+.band-sun::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  z-index: 2;
+  background: linear-gradient(var(--color-ink) 0 9px, transparent 9px 14px, var(--color-ink) 14px 19px, transparent 19px);
+}
+.band-sun::before {
+  top: 0;
+}
+.band-sun::after {
+  bottom: 0;
+  rotate: 180deg;
+}
+.band-asphalt::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--color-sun) 0 48px, var(--color-ink) 48px 96px);
+}
+
+.road {
+  --road: clamp(34px, 6.4vw, 82px);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+.road path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+.road .road-reveal {
+  stroke: #fff;
+  stroke-width: calc(var(--road) * 1.5);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.road-kerb {
+  stroke: var(--color-paper);
+  stroke-width: var(--road);
+}
+.band-asphalt .road-kerb {
+  stroke: var(--color-sun);
+}
+.road-kerb-stripes {
+  stroke: var(--color-ink);
+  stroke-width: var(--road);
+  stroke-dasharray: calc(var(--road) * 0.37) calc(var(--road) * 0.37);
+}
+.road-tar {
+  stroke: var(--color-tar);
+  stroke-width: calc(var(--road) * 0.78);
+}
+.road-lane {
+  stroke: var(--color-sun);
+  stroke-width: clamp(2.5px, 0.35vw, 4px);
+  stroke-dasharray: calc(var(--road) * 0.27) calc(var(--road) * 0.22);
+}
+.rider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(3.6rem, 8vw, 6.5rem);
+  z-index: 0;
+  pointer-events: none;
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rider {
+    display: none;
+  }
+}
+
+/* ---------- journal (reduced-motion fallback stacks the pages) ---------- */
+.journal.is-static {
+  height: auto;
+  padding-top: 2rem;
+}
+.journal.is-static .journal-stage {
+  display: grid;
+  gap: 3rem;
+  justify-items: center;
+  perspective: none;
+}
+.journal.is-static .page {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+}
+.journal.is-static .journal-controls {
+  display: none;
+}
+
+/* nav slides away while scrolling down */
+.nav-hidden {
+  transform: translateY(calc(-100% - 6px));
+}
