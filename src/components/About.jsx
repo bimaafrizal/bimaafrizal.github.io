@@ -3,11 +3,25 @@ import { does, education, profile, stats } from "../data";
 
 const stickyTilt = ["rotate-3", "-rotate-[2.5deg]", "rotate-2"];
 
-export function Polaroid({ src, alt, caption, tape = "var(--color-sky)", className = "" }) {
+function OpenToWork() {
+  return (
+    <img
+      src={asset("opentowork.png")}
+      alt="#OpenToWork"
+      loading="lazy"
+      className="pointer-events-none absolute inset-x-0 bottom-0 aspect-square w-full"
+    />
+  );
+}
+
+export function Polaroid({ src, alt, caption, tape = "var(--color-sky)", className = "", openToWork = false }) {
   return (
     <figure data-slap className={`relative bg-white px-3 pt-3 shadow-lift ${className}`}>
       <span data-tape className="tape" style={{ "--t": tape }} />
-      <img src={src} alt={alt} loading="lazy" className="block aspect-[4/5] w-full object-cover object-[50%_30%]" />
+      <div className="relative">
+        <img src={src} alt={alt} loading="lazy" className="block aspect-[4/5] w-full object-cover object-[50%_30%]" />
+        {openToWork && <OpenToWork />}
+      </div>
       <figcaption className="hand pt-2 pb-3 text-center text-[1.45rem]">{caption}</figcaption>
     </figure>
   );
@@ -25,6 +39,7 @@ export default function About() {
           src={asset("bima.png")}
           alt="Portrait of Bima Afrizal"
           caption="me, before the bugs"
+          openToWork
           className="mt-8 w-full max-w-64 -rotate-5 justify-self-center lg:max-w-none"
         />
 
