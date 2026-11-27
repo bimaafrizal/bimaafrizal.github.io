@@ -1,4 +1,6 @@
-import { experience, tools } from "../data";
+import { useEffect, useRef } from "react";
+import { experience, toolSections } from "../data";
+import { gsap } from "../lib/gsap";
 import { Angkot } from "./Stickers";
 
 export default function Experience() {
@@ -31,31 +33,134 @@ export default function Experience() {
         ))}
       </ol>
 
-      <h3 data-rise className="display mt-18 mb-6 text-[clamp(2rem,1.5rem+2vw,3rem)]">
+      <h3 data-rise className="display mt-18 mb-8 text-[clamp(2rem,1.5rem+2vw,3rem)]">
         Tools I reach for
       </h3>
-      <dl className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {tools.map((group) => (
-          <div
-            key={group.title}
-            data-rise
-            style={{ "--t": group.t }}
-            className="grid content-start gap-3 rounded-2xl border-3 border-ink bg-(--t) px-5 pt-5 pb-6 shadow-hard-md transition-[translate,rotate] duration-250 ease-pop hover:-translate-y-1 hover:-rotate-1"
-          >
-            <dt className="display text-[1.6rem]">{group.title}</dt>
-            <dd>
-              <ul className="flex flex-wrap gap-2">
-                {group.items.map(([name, icon]) => (
-                  <li key={name} className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white py-0.5 pr-2.5 pl-1 text-[0.9rem] font-semibold">
-                    <img src={icon} alt="" loading="lazy" className="size-5 object-contain" />
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
+      <div className="grid gap-3">
+        {toolSections.map((section, i) => (
+          <ToolMarquee key={section.label} section={section} index={i} />
         ))}
-      </dl>
+      </div>
     </section>
+  );
+}
+
+// One endless belt of tool chips. The list is rendered twice and the track wraps by exactly
+// one copy, so the loop is seamless; short lists are repeated so a copy is wider than the screen.
+// It drifts on its own, and can be dragged/swiped or scrolled sideways (trackpad, shift+wheel).
+const SPEED = 40; // px per second
+
+function ToolMarquee({ section, index }) {
+  const trackRef = useRef(null);
+
+  const seen = new Set();
+  const chips = section.groups.flatMap((group) =>
+    group.items.filter(([name]) => !seen.has(name) && seen.add(name)).map(([name, icon]) => ({ name, icon, t: group.t, group: group.title }))
+  );
+  const copy = Array.from({ length: Math.max(1, Math.ceil(16 / chips.length)) }, () => chips).flat();
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const box = track.parentElement;
+    const dir = index % 2 ? 1 : -1;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let x = 0;
+    let half = track.scrollWidth / 2;
+    let fling = 0; // px per frame left over from a drag, decays to 0
+    let hovering = false;
+    let drag = null;
+
+    const ro = new ResizeObserver(() => (half = track.scrollWidth / 2));
+    ro.observe(track);
+
+    const tick = (_time, dt) => {
+      if (!drag) {
+        const drift = hovering || still.matches ? 0 : (SPEED * dir * dt) / 1000;
+        x += drift + fling;
+        fling *= 0.92;
+        if (Math.abs(fling) < 0.05) fling = 0;
+      }
+      if (half > 0) x = (((x % half) + half) % half) - half; // keep x in [-half, 0)
+      track.style.transform = `translate3d(${x}px,0,0)`;
+    };
+    gsap.ticker.add(tick);
+
+    const onDown = (e) => {
+      if (e.button !== 0) return;
+      drag = { startX: e.clientX, startPos: x, lastX: e.clientX, moved: false };
+      fling = 0;
+      box.setPointerCapture(e.pointerId);
+      box.classList.add("is-dragging");
+    };
+    const onMove = (e) => {
+      if (!drag) return;
+      x = drag.startPos + (e.clientX - drag.startX);
+      fling = e.clientX - drag.lastX;
+      drag.lastX = e.clientX;
+    };
+    const onUp = () => {
+      if (!drag) return;
+      drag = null;
+      box.classList.remove("is-dragging");
+    };
+    const onEnter = (e) => (hovering = e.pointerType === "mouse");
+    const onLeave = () => (hovering = false);
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical scroll stays with the page
+      e.preventDefault();
+      x -= e.deltaX;
+    };
+
+    box.addEventListener("pointerdown", onDown);
+    box.addEventListener("pointermove", onMove);
+    box.addEventListener("pointerup", onUp);
+    box.addEventListener("pointercancel", onUp);
+    box.addEventListener("pointerenter", onEnter);
+    box.addEventListener("pointerleave", onLeave);
+    box.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      gsap.ticker.remove(tick);
+      ro.disconnect();
+      box.removeEventListener("pointerdown", onDown);
+      box.removeEventListener("pointermove", onMove);
+      box.removeEventListener("pointerup", onUp);
+      box.removeEventListener("pointercancel", onUp);
+      box.removeEventListener("pointerenter", onEnter);
+      box.removeEventListener("pointerleave", onLeave);
+      box.removeEventListener("wheel", onWheel);
+    };
+  }, [index]);
+
+  return (
+    <div>
+      <ul className="sr-only">
+        {chips.map((c) => (
+          <li key={c.name}>
+            {c.name} ({c.group})
+          </li>
+        ))}
+      </ul>
+      <div aria-hidden="true" className="bleed marquee py-2">
+        <div ref={trackRef} className="marquee-track">
+          {[0, 1].map((half) => (
+            <ul key={half} className="flex flex-none gap-3 pr-3 pb-1">
+              {copy.map((c, j) => (
+                <li
+                  key={`${c.name}-${j}`}
+                  style={{ "--t": c.t }}
+                  className="inline-flex flex-none items-center gap-2 rounded-full border-2 border-ink bg-(--t) py-1.5 pr-4 pl-1.5 text-[1.05rem] font-semibold whitespace-nowrap shadow-hard-sm"
+                >
+                  <span className="grid size-8 place-items-center rounded-full border-2 border-ink bg-white">
+                    <img src={c.icon} alt="" loading="lazy" draggable={false} className="size-5 object-contain" />
+                  </span>
+                  {c.name}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

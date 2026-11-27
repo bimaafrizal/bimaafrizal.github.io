@@ -227,7 +227,7 @@ export const experience = [
 
 const devicon = (path) => `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${path}`;
 
-export const tools = [
+const stackGroups = [
   {
     title: "Languages",
     t: "var(--color-sun)",
@@ -235,6 +235,7 @@ export const tools = [
       ["Go", devicon("go/go-original-wordmark.svg")],
       ["PHP", devicon("php/php-original.svg")],
       ["JavaScript", devicon("javascript/javascript-original.svg")],
+      ["TypeScript", devicon("typescript/typescript-original.svg")],
       ["Java", devicon("java/java-original.svg")],
       ["Python", devicon("python/python-original.svg")],
       ["Dart", devicon("dart/dart-original.svg")],
@@ -270,8 +271,11 @@ export const tools = [
       ["Dart", devicon("dart/dart-original.svg")],
     ],
   },
+];
+
+const toolGroups = [
   {
-    title: "Data & messaging",
+    title: "Tools, Data & messaging",
     t: "var(--color-lilac)",
     items: [
       ["MySQL", devicon("mysql/mysql-original.svg")],
@@ -279,6 +283,8 @@ export const tools = [
       ["MongoDB", devicon("mongodb/mongodb-original.svg")],
       ["RabbitMQ", devicon("rabbitmq/rabbitmq-original.svg")],
       ["Git", devicon("git/git-original.svg")],
+      ["Vercel", devicon("vercel/vercel-original.svg")],
+      ["Claude", devicon("claude/claude-original.svg")],
     ],
   },
   {
@@ -289,4 +295,9 @@ export const tools = [
       ["Next.js", devicon("nextjs/nextjs-original.svg")],
     ],
   },
+];
+
+export const toolSections = [
+  { label: "The stack", groups: stackGroups },
+  { label: "Around the code", groups: toolGroups },
 ];

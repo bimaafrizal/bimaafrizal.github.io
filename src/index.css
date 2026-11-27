@@ -231,6 +231,29 @@
   }
 }
 
+/* ---------- tools marquee ---------- */
+/* Edge to edge of the visible page: 100vw minus the scrollbar (--scrollbar is set in main.jsx). */
+.bleed {
+  --page: calc(100vw - var(--scrollbar, 0px));
+  width: var(--page);
+  margin-left: calc(50% - var(--page) / 2);
+}
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  cursor: grab;
+  touch-action: pan-y; /* sideways swipes drag the belt, vertical ones still scroll the page */
+  user-select: none;
+}
+.marquee.is-dragging {
+  cursor: grabbing;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
 /* ---------- bands & roads ---------- */
 .band {
   position: relative;
