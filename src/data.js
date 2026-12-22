@@ -64,6 +64,16 @@ export const education = [
 
 export const projects = [
   {
+    slug: "manajemen-kontraktor",
+    name: "Manajemen Kontraktor",
+    kind: "Web app · finance & accounting",
+    c: "#9BE3BF",
+    img: "porto/karya-cipta-sinergy.png",
+    url: "https://manajmen-kontraktor.vercel.app/login",
+    blurb: "A central, role-based web system for contractors that brings incoming contracts, vendor purchasing, petty cash, project budgets and double-entry accounting into one app, replacing finances scattered across many spreadsheets.",
+    stack: "Laravel, React, Inertia, PostgreSQL",
+  },
+  {
     slug: "surya-artajaya",
     name: "Surya Artajaya",
     kind: "Company profile",
